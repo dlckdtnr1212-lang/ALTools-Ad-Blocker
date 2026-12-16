@@ -1,88 +1,44 @@
-# ALTools Ad Blocker v2.0.1.13 Beta
+# ALTools Ad Blocker v2.0.1.14
 
-**알집·알씨·알캡처 등 알툴즈 광고 팝업 자동 차단 무료 프로그램**
+알약 및 알툴즈의 우측 하단 대상 팝업을 감지해 정상 닫기를 요청하는 Windows용 프로그램입니다. 관리 화면에서 팝업 처리를 켜고 끄거나 종료 확인 기록을 볼 수 있습니다.
 
-ALTools Ad Blocker는 알툴즈 제품에서 별도로 실행되는 지원 대상 광고 팝업을 감지하고 종료하는 Windows용 유틸리티입니다. JYrun이 독립적으로 개발하며, 알툴즈 제작사의 공식 제품은 아닙니다.
+**[v2.0.1.14 정식 ZIP 다운로드](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases/download/v2.0.1.14/ALTools_Ad_Blocker_v2.0.1.14.zip)** · [정식 Release](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases/tag/v2.0.1.14)
 
-## 최신 공개 베타 다운로드
-
-**[ALTools Ad Blocker v2.0.1.13 Beta 다운로드 (ZIP, 16.42MB)](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases/download/v2.0.1.13-beta/ALTools_Ad_Blocker_v2.0.1.13_Beta.zip)**
-
-[최신 공개 베타 Release 안내](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases/tag/v2.0.1.13-beta)
-
-- 공개일: 2026년 11월 29일
-- 이용 요금: 무료
-- 실행 확인 환경: Windows 10 x64
-- Windows 11·ARM·32비트: 미검증
-- ZIP 전체 압축 해제 후 실행 / 별도 Python 설치 불필요
-- 한글 사용설명서 및 제거 안내 동봉
-
-**알약 광고 자동 제거 기능은 이번 공개 베타에서 비활성 상태이며 후속 개발 중입니다.**
-
-![ALTools Ad Blocker 공개 베타 관리 화면 (Release 첨부 이미지)](https://github.com/user-attachments/assets/7a9be76a-f2c4-4a80-a14a-7512f3c712fa)
-
-## 주요 기능
-
-- 지원 대상 광고 팝업 백그라운드 감시 및 자동 종료
-- Windows 로그인 자동시작 지원
-- 시스템 트레이 및 관리 화면
-- 광고 차단 활성화·해제 및 사용자 설정 저장
-- 실제 광고 종료 성공 기록 확인
-- 중복 실행 방지
-- 관리창 이중 스크롤 개선
-
-## 제품별 지원 범위
-
-| 대상 | 현재 공개 베타의 지원 범위 |
-| --- | --- |
-| 알캡처 | 지정 경로의 `popats.exe` 차단 및 실제 광고 종료 성공 이력 |
-| 알집·알씨 | 지정 경로의 `popats.exe` 차단 구현, 이번 버전 실사용 종료 미검증 |
-| 알PDF·알송 | 지정 경로와 검증된 해시 일치 시 처리, 실제 광고 종료 미검증 |
-| 알약 | 실제 광고 식별 자료 확보, 자연 광고 자동 종료 비활성 |
-| ALTools 공통 홍보 | 검증된 유형에 한정, 별도 범용 차단 미지원 |
-| 프로그램 내부 배너 | 미지원 |
-
-광고 유형과 설치 경로에 따라 차단 결과가 다를 수 있으며, 팝업이 잠시 표시된 후 종료될 수 있습니다. 알툴즈 업데이트에 따라 추가 대응이 필요할 수 있습니다.
+<div style="color:#b00020"><strong>
+※ 사용 전 반드시 확인하시기 바랍니다.<br>
+본 프로그램은 이스트소프트 및 알툴즈 제품의 우측 하단 팝업을 자동으로 제거하는 프로그램입니다. 광고뿐 아니라 일반 안내 및 보안 관련 알림도 표시되지 않을 수 있습니다.<br>
+중요한 보안 상태, 바이러스 검사, 탐지 내역, 치료 및 업데이트 결과는 반드시 알약 본체를 직접 실행하여 확인하시기 바랍니다.<br>
+본 프로그램은 백신 프로그램이 아니며 바이러스 검사 및 치료 기능을 제공하지 않습니다.
+</strong></div>
 
 ## 사용 방법
 
-1. 최신 ZIP을 전용 폴더에 모두 압축 해제하고 동봉된 보안 검사 기록과 체크섬 자료를 확인합니다.
-2. `ALTools_Ad_Blocker.exe`를 실행합니다.
-3. 관리 화면에서 감시·차단 적용·로그인 자동시작 상태를 확인합니다.
-4. 관리창을 닫아도 감시는 트레이에서 계속됩니다. 트레이 아이콘 또는 동봉된 `Manage.cmd`로 관리 화면을 다시 열 수 있습니다.
+기존 버전에서 전환할 때는 기존 차단기의 자동시작을 해제하고 감시 프로그램을 정상 종료하세요.
 
-기존 버전을 교체할 때는 기존 관리 화면에서 자동시작을 해제하고 감시 프로그램을 종료한 뒤 신규 버전을 실행하세요. 제거 시에도 자동시작 해제와 감시 종료를 확인한 후 이 프로그램의 전용 폴더만 삭제하세요. 관리창의 X 버튼만 누르면 감시가 계속될 수 있습니다.
+1. ZIP의 압축을 풀고 `ALTools_Ad_Blocker.exe`를 실행합니다.
+2. 백그라운드 실행 중 닫기 또는 최소화를 누르면 관리 화면이 트레이로 숨겨집니다. 트레이 아이콘을 더블클릭하면 다시 열립니다.
+3. 로그인 때마다 실행하려면 EXE에 `--enable-startup` 옵션을 붙여 실행합니다. 이 계열의 이전 실행본을 교체할 때 같은 경로와 파일명을 사용하면 기존 자동시작 등록과 호환됩니다. 설정과 기록은 `%LOCALAPPDATA%\ALTools_Ad_Blocker_New`에 저장합니다.
 
-자세한 내용은 ZIP에 포함된 `USER_GUIDE_KO.md`와 `UNINSTALL.md`를 참고하세요.
+종료·제거·실행 옵션은 ZIP에 동봉한 `USER_GUIDE_KO.md`에서 확인할 수 있습니다.
 
-## 보안 검사 및 파일 무결성
+## 화면
 
-- Windows 10 x64 실행 확인
-- 2026년 11월 29일 개발자 직접 알약 검사: 최신 EXE 탐지 0건
-- Microsoft Defender 검사 미완료
-- EXE 디지털 서명 없음
-- 공개 ZIP 다운로드 무결성 검증 완료
+![상태 및 차단 기록](images/%EC%95%8C%ED%88%B4%ED%8C%9D%EC%97%85%EB%A9%94%EC%9D%B8.webp)
 
-| 파일 | SHA-256 |
-| --- | --- |
-| ZIP | `deefdc6c5cef5a2042be44ca4bcd23d09cb5ad28238cd9b25b5f621753bd739d` |
-| EXE | `fb480a93f7a638604045a625b9661be6074811c77ea13813e1154c8ad6bfe0f4` |
+![사용설명서와 붉은색 필수 안내](images/%EC%82%AC%EC%9A%A9%EC%84%A4%EB%AA%85%EC%84%9C.webp)
 
-백신 검사 결과는 모든 환경에서의 안전을 보증하지 않습니다. 동봉된 `SECURITY_SCAN.md`와 `SHA256SUMS.txt`를 확인하고, 백신 보호 기능을 끄거나 보안 경고를 무시하지 마세요.
+## 검증 범위
 
-## 알약 후속 개발 및 사용자 피드백
+- Windows 10 x64에서 최종 EXE의 단독 감시·트레이·관리 화면·중복 방지·기존 설정과 기록 승계를 확인했습니다. 자동시작 등록은 확인했으며 Windows 재로그인, Windows 11·ARM·32비트는 미검증입니다.
+- 동일 팝업 엔진을 사용한 이전 빌드의 12월 8일 이후 운영 로그에서 알약 3건, 알캡처 15건, 알씨 1건의 창 종료를 확인했습니다. 알씨는 수정 전에 감지 누락 1건이 있었습니다.
+- 알집·알PDF·알송 및 별도 공통 팝업 호스트는 실제 표본이 없었습니다. 최종 EXE 전환 후 신규 실물 팝업도 무표본입니다.
+- ZIP SHA-256 `3150ED2EAB1F9F4E0B389E31F44733C7ADF5102E37803DB6156F750430446947`
+- EXE SHA-256 `128FC045B81BE572176196D994C5845D6043CBB85F632794D8E73D4C0E3CDD96`
 
-2026년 11월 29일 정상 검사 완료 후 발생한 실제 알약 광고 팝업 3건의 자료를 확보했습니다. 정상 보안 안내와 백신 기능을 보호하면서 광고를 제거하는 기술을 추가 개발하고 있습니다.
+## 라이선스 및 이전 배포
 
-광고 차단 성공 사례 또는 오류가 있다면 Windows 버전, 알툴즈 제품명·버전, 차단기 버전, 발생 시각과 증상을 알려 주세요. 화면 공유 시 개인정보를 가려 주세요.
+[JYrun 무료 배포 라이선스 1.0](LICENSE). ZIP에는 `THIRD_PARTY_NOTICES.md`와 제3자 라이선스 원문이 함께 들어 있습니다.
 
-[제작자 블로그 — 하늘구름그리고별](https://blog.naver.com/asdfgh1)
-
-## 이전 배포 이력
-
-- [v2.0 Beta (이전 공개 베타)](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases/tag/v2.0-beta)
-- [전체 릴리스 보기](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases)
-
----
-
-**Developed by JYrun**
+- [v2.0.1.13 공개 베타 다운로드](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases/download/v2.0.1.13-beta/ALTools_Ad_Blocker_v2.0.1.13_Beta.zip) · [릴리스 안내](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases/tag/v2.0.1.13-beta) · [당시 관리 화면](https://github.com/user-attachments/assets/7a9be76a-f2c4-4a80-a14a-7512f3c712fa)
+- [v2.0 공개 베타](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases/tag/v2.0-beta) · [전체 릴리스](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/releases)
+- [제작자 블로그 — 하늘구름그리고별](https://blog.naver.com/asdfgh1)
