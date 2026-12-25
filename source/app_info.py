@@ -4,9 +4,9 @@ from pathlib import Path
 import sys
 
 APP_NAME = 'ALTools Ad Blocker'
-VERSION = '2.0.1.15'
-FILE_VERSION = (2, 0, 1, 15)
-BUILD_STATUS = '배포 후보'
+VERSION = '2.0.1.16'
+FILE_VERSION = (2, 0, 1, 16)
+BUILD_STATUS = 'Windows x64'
 AUTHOR = 'JYrun'
 BLOG = 'https://blog.naver.com/asdfgh1'
 BLOG_NAME = '하늘구름그리고별'

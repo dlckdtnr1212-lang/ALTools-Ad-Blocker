@@ -1,7 +1,12 @@
 """Native Windows notification icon and management actions."""
 import ctypes as c
 from ctypes import wintypes as w
+from collections import deque
+import json
+import mmap
 import os
+import struct
+import time
 from pathlib import Path
 import subprocess
 import sys
@@ -13,6 +18,182 @@ from management_session import USER_TAG
 ICON_PATH = Path(__file__).with_name('assets') / 'ALTools_Ad_Blocker_v2016.ico'
 HIDDEN_NOTICE = 0x8002
 TRAY_CLASS_PREFIX = f'ALToolsAdBlocker.New.Tray.{USER_TAG}.'
+
+
+
+HISTORY_LIMIT = 128
+HISTORY_SECONDS = 60
+HISTORY_NAME = rf'Local\ALToolsAdBlocker.New.WindowHistory.v1.{USER_TAG}'
+HISTORY_BYTES = 2 * 1024 * 1024
+HISTORY_HEADER = struct.Struct('<II')
+
+
+def recent_window_history():
+    from management_session import KERNEL
+
+    k = KERNEL
+    k.OpenFileMappingW.argtypes = [w.DWORD, w.BOOL, w.LPCWSTR]
+    k.OpenFileMappingW.restype = w.HANDLE
+    k.MapViewOfFile.argtypes = [w.HANDLE, w.DWORD, w.DWORD, w.DWORD, c.c_size_t]
+    k.MapViewOfFile.restype = c.c_void_p
+    k.UnmapViewOfFile.argtypes, k.UnmapViewOfFile.restype = [c.c_void_p], w.BOOL
+    handle = k.OpenFileMappingW(4, False, HISTORY_NAME)  # FILE_MAP_READ
+    if not handle:
+        return None
+    try:
+        view = k.MapViewOfFile(handle, 4, 0, 0, HISTORY_BYTES)
+        if not view:
+            return None
+        try:
+            header = c.string_at(view, HISTORY_HEADER.size)
+            generation, size = HISTORY_HEADER.unpack(header)
+            if generation % 2 or not 0 < size <= HISTORY_BYTES - HISTORY_HEADER.size:
+                return None
+            payload = c.string_at(view + HISTORY_HEADER.size, size)
+            if c.string_at(view, HISTORY_HEADER.size) != header:
+                return None
+        finally:
+            k.UnmapViewOfFile(view)
+    finally:
+        k.CloseHandle(handle)
+    try:
+        rows = json.loads(payload)
+        now = time.monotonic()
+        if not isinstance(rows, list) or len(rows) > HISTORY_LIMIT:
+            return None
+        return [row for row in rows if isinstance(row, list) and len(row) == 6
+                and all(type(row[i]) is int and row[i] >= 0 for i in (0, 1))
+                and (row[3] is None or type(row[3]) is int)
+                and (row[2] is None or isinstance(row[2], str))
+                and isinstance(row[4], str) and type(row[5]) in (int, float)
+                and 0 <= now - row[5] < HISTORY_SECONDS]
+    except (ValueError, RecursionError):
+        return None
+
+
+class WindowHistory:
+    # Runs on the existing tray message loop, independently of popup closing.
+    def __init__(self):
+        from alyac_popup import Windows
+        from management_session import KERNEL
+
+        self.windows = Windows()
+        self.user = self.windows.user
+        KERNEL.GetTickCount.argtypes, KERNEL.GetTickCount.restype = [], w.DWORD
+        self.get_tick = KERNEL.GetTickCount
+        self.rows = deque(maxlen=HISTORY_LIMIT)
+        self.visible = {}
+        self.mapping = self.hook = None
+        self.generation = self.size = 0
+        self.dirty = True
+
+    def start(self):
+        callback = c.WINFUNCTYPE(None, w.HANDLE, w.DWORD, w.HWND, w.LONG, w.LONG, w.DWORD, w.DWORD)
+        self.callback = callback(self.observe)
+        self.user.SetWinEventHook.argtypes = [w.DWORD, w.DWORD, w.HMODULE, callback,
+                                               w.DWORD, w.DWORD, w.DWORD]
+        self.user.SetWinEventHook.restype = w.HANDLE
+        self.user.UnhookWinEvent.argtypes, self.user.UnhookWinEvent.restype = [w.HANDLE], w.BOOL
+        self.mapping = mmap.mmap(-1, HISTORY_BYTES, tagname=HISTORY_NAME)
+        # DESTROY, SHOW, HIDE only, out-of-context, excluding this process.
+        self.hook = self.user.SetWinEventHook(0x8001, 0x8003, None, self.callback, 0, 0, 2)
+        if not self.hook:
+            raise OSError('창 표시 이벤트를 구독할 수 없습니다.')
+        self.publish()
+
+    def close(self):
+        if self.hook:
+            self.user.UnhookWinEvent(self.hook)
+            self.hook = None
+        if self.mapping is not None:
+            self.rows.clear()
+            self.visible.clear()
+            self.dirty = True
+            try:
+                self.publish()
+            finally:
+                self.mapping.close()
+                self.mapping = None
+
+    def prune(self, now):
+        while self.rows and now - self.rows[0][5] >= HISTORY_SECONDS:
+            self.evict()
+
+    def evict(self):
+        row = self.rows.popleft()
+        if self.visible.get(row[0]) is row:
+            del self.visible[row[0]]
+        self.dirty = True
+
+    def observe(self, _hook, event, hwnd, obj, child, thread, event_tick):
+        if not hwnd or obj != 0 or child != 0:
+            return
+        if event != 0x8002:
+            self.visible.pop(hwnd, None)
+            return
+        delay = (self.get_tick() - event_tick) & 0xffffffff
+        if delay > 250:
+            return
+        try:
+            self.record(hwnd, thread, time.monotonic(), time.time() - delay / 1000)
+        except (OSError, ValueError):
+            return
+
+    def record(self, hwnd, thread, now, event_wall_time):
+        import psutil
+
+        user = self.user
+        if user.GetAncestor(hwnd, 2) != hwnd or not user.IsWindowVisible(hwnd):
+            return
+        pid, owner_thread = self.windows.owner_ids(hwnd)
+        window_class = self.windows.window_class(hwnd)
+        if not pid or not window_class or owner_thread != thread:
+            return
+        self.prune(now)
+        previous = self.visible.get(hwnd)
+        if previous and (previous[1], previous[4]) == (pid, window_class):
+            return
+        path = parent_pid = None
+        try:
+            process = psutil.Process(pid)
+            if process.create_time() > event_wall_time + .016:
+                return
+            with process.oneshot():
+                executable = process.exe()
+                parent = process.ppid()
+            if not process.is_running():
+                return
+            path = executable if os.path.isabs(executable) and len(executable) <= 2048 else None
+            parent_pid = parent
+        except psutil.AccessDenied:
+            pass
+        except psutil.NoSuchProcess:
+            return
+        if (not user.IsWindow(hwnd) or self.windows.owner_ids(hwnd) != (pid, thread)
+                or self.windows.window_class(hwnd) != window_class):
+            return
+        if len(self.rows) >= HISTORY_LIMIT:
+            self.evict()
+        row = (hwnd, pid, path, parent_pid, window_class, now)
+        self.rows.append(row)
+        self.visible[hwnd] = row
+        self.dirty = True
+
+    def publish(self):
+        self.prune(time.monotonic())
+        if not self.dirty:
+            return
+        data = json.dumps(list(self.rows), ensure_ascii=False, separators=(',', ':')).encode('utf-8')
+        start = HISTORY_HEADER.size
+        # Odd generation marks a payload in progress.
+        self.mapping[:start] = HISTORY_HEADER.pack(self.generation | 1, 0)
+        self.mapping[start:start + len(data)] = data
+        if self.size > len(data):
+            self.mapping[start + len(data):start + self.size] = bytes(self.size - len(data))
+        self.size = len(data)
+        self.generation = (self.generation + 2) & 0xffffffff
+        self.mapping[:start] = HISTORY_HEADER.pack(self.generation, self.size)
+        self.dirty = False
 
 
 def management_command():
@@ -189,6 +370,7 @@ class SystemTray:
             nid.tip=('ALTools Ad Blocker — '+text)[:127]
         update_tip()
         retries=0
+        history = None
         def add():
             self.registered=bool(s.Shell_NotifyIconW(0,c.byref(nid))
                                  or s.Shell_NotifyIconW(1,c.byref(nid)))
@@ -216,6 +398,11 @@ class SystemTray:
                         u.KillTimer(hwnd,1)
                     return 0
                 if msg==0x113 and wp==2:
+                    if history is not None:
+                        try:
+                            history.publish()
+                        except (OSError, ValueError):
+                            self.log('창 타임머신 스냅샷 갱신 실패')
                     update_tip()
                     if self.registered:s.Shell_NotifyIconW(1,c.byref(nid))
                     return 0
@@ -263,6 +450,14 @@ class SystemTray:
             try:
                 restore()
                 if not u.SetTimer(self.hwnd,2,1000,None):raise c.WinError(c.get_last_error())
+                try:
+                    history = WindowHistory()
+                    history.start()
+                except (OSError, ValueError):
+                    if history is not None:
+                        history.close()
+                    history = None
+                    self.log('창 타임머신 관측 시작 실패')
                 self.ready.set()
                 msg=w.MSG()
                 while True:
@@ -271,6 +466,11 @@ class SystemTray:
                     if result==-1: raise c.WinError(c.get_last_error())
                     u.TranslateMessage(c.byref(msg));u.DispatchMessageW(c.byref(msg))
             finally:
+                if history is not None:
+                    try:
+                        history.close()
+                    except (OSError, ValueError):
+                        self.log('창 타임머신 메모리 정리 실패')
                 if self.registered:
                     if s.Shell_NotifyIconW(2,c.byref(nid)):
                         self.registered=False
