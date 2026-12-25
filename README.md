@@ -12,6 +12,20 @@ ZIP을 풀고 기존 실행본을 정상 종료한 뒤 새 EXE를 실행할 수 
 
 JYrun 무료 배포 라이선스 1.0 · [라이선스](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/blob/v2.0.1.16/LICENSE) · [사용설명서](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/blob/v2.0.1.16/USER_GUIDE_KO.md) · [제3자 런타임 고지](https://github.com/dlckdtnr1212-lang/ALTools-Ad-Blocker/blob/v2.0.1.16/THIRD_PARTY_NOTICES.md)
 
+### 사용자 실사용 화면
+
+화면에 표시된 수치는 사용 환경에 따른 예시이며 제품별 성능을 보장하는 수치가 아닙니다.
+
+![통합 대시보드](./images/v2.0.1.16-user/01.webp)
+
+![차단 기록](./images/v2.0.1.16-user/02.webp)
+
+![팝업 범인 찾기](./images/v2.0.1.16-user/03.webp)
+
+![차단 효과 리포트](./images/v2.0.1.16-user/05.webp)
+
+![사용설명서](./images/v2.0.1.16-user/07.webp)
+
 ## 실제 실행 화면
 
 동결 EXE의 격리 실행 화면입니다. 표시된 건수는 합성 시험 기록입니다.
